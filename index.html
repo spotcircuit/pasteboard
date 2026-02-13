@@ -1,0 +1,2036 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Copy and paste symbols, characters, and fancy text with ease. Arrows, stars, boxes, math symbols, and more.">
+    <title>PasteBoard - Copy & Paste Symbols, Characters & Fancy Text</title>
+    <style>
+        /* ==================== CSS RESET & BASE ==================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* Dark Theme Colors */
+            --bg-primary: #0f0f1a;
+            --bg-secondary: #1a1a2e;
+            --bg-tertiary: #252539;
+            --bg-hover: #2d2d44;
+            --accent-primary: #00d4ff;
+            --accent-secondary: #00ffaa;
+            --text-primary: #e8e8f0;
+            --text-secondary: #a0a0b8;
+            --text-muted: #70708a;
+            --border-color: #2d2d44;
+            --shadow-color: rgba(0, 0, 0, 0.3);
+            --success-color: #00ff88;
+            --error-color: #ff4466;
+
+            /* Spacing */
+            --header-height: 70px;
+            --sidebar-width: 240px;
+            --spacing-xs: 0.25rem;
+            --spacing-sm: 0.5rem;
+            --spacing-md: 1rem;
+            --spacing-lg: 1.5rem;
+            --spacing-xl: 2rem;
+
+            /* Transitions */
+            --transition-fast: 0.15s ease;
+            --transition-normal: 0.25s ease;
+            --transition-slow: 0.4s ease;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* ==================== HEADER ==================== */
+        .header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: var(--bg-secondary);
+            border-bottom: 2px solid var(--border-color);
+            box-shadow: 0 4px 20px var(--shadow-color);
+            padding: var(--spacing-md) var(--spacing-lg);
+        }
+
+        .header-content {
+            max-width: 1600px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-lg);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .mobile-menu-btn {
+            display: none;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: var(--spacing-sm) var(--spacing-md);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all var(--transition-fast);
+        }
+
+        .mobile-menu-btn:hover {
+            background: var(--bg-hover);
+            border-color: var(--accent-primary);
+        }
+
+        .search-container {
+            flex: 1;
+            max-width: 600px;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: var(--spacing-md);
+            padding-left: 2.8rem;
+            background: var(--bg-tertiary);
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            transition: all var(--transition-normal);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.1);
+        }
+
+        .search-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 1.1rem;
+        }
+
+        /* ==================== RECENTLY COPIED TRAY ==================== */
+        .recent-tray {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            padding: var(--spacing-md) var(--spacing-lg);
+            display: none;
+        }
+
+        .recent-tray.active {
+            display: block;
+        }
+
+        .recent-tray-content {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .recent-tray-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: var(--spacing-sm);
+        }
+
+        .recent-items {
+            display: flex;
+            gap: var(--spacing-sm);
+            flex-wrap: wrap;
+        }
+
+        .recent-item {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            padding: var(--spacing-sm) var(--spacing-md);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all var(--transition-fast);
+            min-width: 45px;
+            text-align: center;
+        }
+
+        .recent-item:hover {
+            background: var(--bg-hover);
+            border-color: var(--accent-primary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px var(--shadow-color);
+        }
+
+        /* ==================== LAYOUT ==================== */
+        .main-container {
+            display: flex;
+            max-width: 1600px;
+            margin: 0 auto;
+            min-height: calc(100vh - var(--header-height));
+        }
+
+        /* ==================== SIDEBAR ==================== */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
+            padding: var(--spacing-lg);
+            position: sticky;
+            top: var(--header-height);
+            height: calc(100vh - var(--header-height));
+            overflow-y: auto;
+            transition: transform var(--transition-normal);
+        }
+
+        .sidebar-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .category-list {
+            list-style: none;
+        }
+
+        .category-item {
+            margin-bottom: var(--spacing-xs);
+        }
+
+        .category-link {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            padding: var(--spacing-sm) var(--spacing-md);
+            color: var(--text-secondary);
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all var(--transition-fast);
+            cursor: pointer;
+        }
+
+        .category-link:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .category-link.active {
+            background: var(--bg-tertiary);
+            color: var(--accent-primary);
+            font-weight: 600;
+        }
+
+        .category-icon {
+            font-size: 1.2rem;
+            width: 24px;
+            text-align: center;
+        }
+
+        /* ==================== MAIN CONTENT ==================== */
+        .content {
+            flex: 1;
+            padding: var(--spacing-xl);
+            overflow-y: auto;
+        }
+
+        .category-section {
+            margin-bottom: var(--spacing-xl);
+            scroll-margin-top: calc(var(--header-height) + 20px);
+        }
+
+        .category-header {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-lg);
+            padding-bottom: var(--spacing-md);
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .category-header-icon {
+            font-size: 2rem;
+        }
+
+        .category-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .category-count {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        .symbols-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+            gap: var(--spacing-sm);
+        }
+
+        .symbol-cell {
+            aspect-ratio: 1;
+            background: var(--bg-secondary);
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            user-select: none;
+            position: relative;
+        }
+
+        .symbol-cell:hover {
+            background: var(--bg-tertiary);
+            border-color: var(--accent-primary);
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 6px 20px var(--shadow-color);
+        }
+
+        .symbol-cell:active {
+            transform: translateY(-1px) scale(1.02);
+        }
+
+        .symbol-cell.copied {
+            animation: copyPulse 0.5s ease;
+        }
+
+        @keyframes copyPulse {
+            0%, 100% {
+                transform: scale(1);
+                border-color: var(--border-color);
+            }
+            50% {
+                transform: scale(1.15);
+                border-color: var(--success-color);
+                box-shadow: 0 0 20px rgba(0, 255, 136, 0.4);
+            }
+        }
+
+        /* ==================== TOAST NOTIFICATION ==================== */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--bg-secondary);
+            border: 2px solid var(--success-color);
+            border-radius: 12px;
+            padding: var(--spacing-md) var(--spacing-lg);
+            box-shadow: 0 8px 32px var(--shadow-color);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+            transform: translateY(150%);
+            opacity: 0;
+            transition: all var(--transition-normal);
+            z-index: 1000;
+            max-width: 300px;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .toast-icon {
+            font-size: 1.5rem;
+            color: var(--success-color);
+        }
+
+        .toast-content {
+            flex: 1;
+        }
+
+        .toast-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.2rem;
+        }
+
+        .toast-symbol {
+            font-size: 1.8rem;
+            color: var(--accent-primary);
+        }
+
+        /* ==================== EMPTY STATE ==================== */
+        .empty-state {
+            text-align: center;
+            padding: var(--spacing-xl) var(--spacing-lg);
+            color: var(--text-muted);
+        }
+
+        .empty-state-icon {
+            font-size: 4rem;
+            margin-bottom: var(--spacing-md);
+            opacity: 0.3;
+        }
+
+        .empty-state-text {
+            font-size: 1.1rem;
+        }
+
+        /* ==================== MOBILE RESPONSIVE ==================== */
+        @media (max-width: 768px) {
+            :root {
+                --sidebar-width: 280px;
+            }
+
+            .header-content {
+                gap: var(--spacing-md);
+            }
+
+            .logo {
+                font-size: 1.2rem;
+            }
+
+            .mobile-menu-btn {
+                display: block;
+                order: -1;
+            }
+
+            .search-container {
+                max-width: 100%;
+            }
+
+            .sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                height: 100vh;
+                z-index: 200;
+                transform: translateX(-100%);
+                box-shadow: 4px 0 20px var(--shadow-color);
+            }
+
+            .sidebar.mobile-open {
+                transform: translateX(0);
+            }
+
+            .sidebar-overlay {
+                display: none;
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0, 0, 0, 0.7);
+                z-index: 150;
+            }
+
+            .sidebar-overlay.active {
+                display: block;
+            }
+
+            .content {
+                padding: var(--spacing-lg);
+            }
+
+            .symbols-grid {
+                grid-template-columns: repeat(auto-fill, minmax(50px, 1fr));
+            }
+
+            .category-title {
+                font-size: 1.4rem;
+            }
+
+            .toast {
+                bottom: 20px;
+                right: 20px;
+                left: 20px;
+                max-width: none;
+            }
+
+            .recent-tray {
+                padding: var(--spacing-md);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .symbols-grid {
+                grid-template-columns: repeat(auto-fill, minmax(45px, 1fr));
+                gap: var(--spacing-xs);
+            }
+
+            .symbol-cell {
+                font-size: 1.3rem;
+            }
+        }
+
+        /* ==================== SCROLLBAR STYLING ==================== */
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-primary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--bg-tertiary);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--bg-hover);
+        }
+
+        /* ==================== FANCY TEXT GENERATOR ==================== */
+        .fancy-text-section {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.05), rgba(0, 255, 170, 0.05));
+            border: 2px solid var(--border-color);
+            border-radius: 16px;
+            padding: var(--spacing-xl);
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .fancy-text-header {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-md);
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .fancy-text-icon {
+            font-size: 2.5rem;
+        }
+
+        .fancy-text-title {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .fancy-text-subtitle {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: var(--spacing-lg);
+        }
+
+        .text-input-container {
+            margin-bottom: var(--spacing-xl);
+        }
+
+        .text-input {
+            width: 100%;
+            padding: var(--spacing-lg);
+            background: var(--bg-secondary);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 1.1rem;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 80px;
+            transition: all var(--transition-normal);
+        }
+
+        .text-input:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.15);
+        }
+
+        .text-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .fancy-styles-grid {
+            display: grid;
+            gap: var(--spacing-md);
+        }
+
+        .style-row {
+            background: var(--bg-secondary);
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            padding: var(--spacing-md);
+            display: grid;
+            grid-template-columns: 140px 1fr auto;
+            gap: var(--spacing-md);
+            align-items: center;
+            transition: all var(--transition-fast);
+        }
+
+        .style-row:hover {
+            border-color: var(--accent-primary);
+            background: var(--bg-tertiary);
+        }
+
+        .style-label {
+            font-weight: 600;
+            color: var(--accent-secondary);
+            font-size: 0.9rem;
+            white-space: nowrap;
+        }
+
+        .style-output {
+            color: var(--text-primary);
+            font-size: 1.1rem;
+            word-break: break-word;
+            overflow-wrap: break-word;
+            min-height: 1.5rem;
+        }
+
+        .style-output.empty {
+            color: var(--text-muted);
+            font-style: italic;
+            font-size: 0.9rem;
+        }
+
+        .copy-btn {
+            background: var(--bg-tertiary);
+            border: 2px solid var(--border-color);
+            color: var(--text-primary);
+            padding: var(--spacing-sm) var(--spacing-md);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all var(--transition-fast);
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-xs);
+        }
+
+        .copy-btn:hover {
+            background: var(--accent-primary);
+            border-color: var(--accent-primary);
+            color: var(--bg-primary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 212, 255, 0.3);
+        }
+
+        .copy-btn:active {
+            transform: translateY(0);
+        }
+
+        .copy-btn.copied {
+            background: var(--success-color);
+            border-color: var(--success-color);
+            color: var(--bg-primary);
+        }
+
+        /* ==================== UTILITY CLASSES ==================== */
+        .hidden {
+            display: none !important;
+        }
+
+        /* ==================== LOADING STATE ==================== */
+        .loading {
+            text-align: center;
+            padding: var(--spacing-xl);
+            color: var(--text-muted);
+        }
+
+        .loading::after {
+            content: '...';
+            animation: dots 1.5s steps(4, end) infinite;
+        }
+
+        @keyframes dots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60%, 100% { content: '...'; }
+        }
+
+        /* ==================== FANCY TEXT MOBILE RESPONSIVE ==================== */
+        @media (max-width: 768px) {
+            .fancy-text-section {
+                padding: var(--spacing-lg);
+            }
+
+            .fancy-text-title {
+                font-size: 1.5rem;
+            }
+
+            .style-row {
+                grid-template-columns: 1fr;
+                gap: var(--spacing-sm);
+            }
+
+            .style-label {
+                font-size: 0.85rem;
+            }
+
+            .style-output {
+                font-size: 1rem;
+            }
+
+            .copy-btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        /* ==================== BUILD A STRING COMPOSER ==================== */
+        .string-builder {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--bg-secondary);
+            border-top: 3px solid var(--accent-primary);
+            box-shadow: 0 -4px 20px var(--shadow-color);
+            z-index: 150;
+            transform: translateY(100%);
+            transition: transform var(--transition-normal);
+        }
+
+        .string-builder.active {
+            transform: translateY(0);
+        }
+
+        .string-builder-content {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: var(--spacing-lg);
+        }
+
+        .string-builder-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: var(--spacing-md);
+        }
+
+        .string-builder-title {
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--accent-primary);
+        }
+
+        .string-builder-toggle {
+            background: var(--bg-tertiary);
+            border: 2px solid var(--border-color);
+            color: var(--text-primary);
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all var(--transition-fast);
+        }
+
+        .string-builder-toggle:hover {
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+        }
+
+        .string-composition-area {
+            background: var(--bg-tertiary);
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            padding: var(--spacing-md);
+            min-height: 80px;
+            margin-bottom: var(--spacing-md);
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--spacing-xs);
+            align-items: flex-start;
+        }
+
+        .string-composition-area.empty {
+            justify-content: center;
+            align-items: center;
+        }
+
+        .empty-composer-hint {
+            color: var(--text-muted);
+            font-style: italic;
+            text-align: center;
+        }
+
+        .composed-char {
+            background: var(--bg-secondary);
+            border: 2px solid var(--border-color);
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border-radius: 6px;
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 35px;
+        }
+
+        .composed-char:hover {
+            border-color: var(--error-color);
+            background: rgba(255, 68, 102, 0.1);
+            transform: scale(1.1);
+        }
+
+        .composed-char:hover::after {
+            content: '✕';
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: var(--error-color);
+            color: var(--bg-primary);
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        .string-builder-actions {
+            display: flex;
+            gap: var(--spacing-sm);
+            flex-wrap: wrap;
+        }
+
+        .builder-action-btn {
+            flex: 1;
+            min-width: 150px;
+            background: var(--bg-tertiary);
+            border: 2px solid var(--border-color);
+            color: var(--text-primary);
+            padding: var(--spacing-sm) var(--spacing-md);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: all var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--spacing-xs);
+        }
+
+        .builder-action-btn.primary {
+            background: var(--accent-primary);
+            border-color: var(--accent-primary);
+            color: var(--bg-primary);
+        }
+
+        .builder-action-btn.primary:hover {
+            background: var(--accent-secondary);
+            border-color: var(--accent-secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 212, 255, 0.3);
+        }
+
+        .builder-action-btn.danger {
+            border-color: var(--error-color);
+            color: var(--error-color);
+        }
+
+        .builder-action-btn.danger:hover {
+            background: var(--error-color);
+            color: var(--bg-primary);
+        }
+
+        .builder-action-btn:hover {
+            border-color: var(--accent-primary);
+            background: var(--bg-hover);
+        }
+
+        .builder-action-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .string-count {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        @media (max-width: 768px) {
+            .string-builder-content {
+                padding: var(--spacing-md);
+            }
+
+            .builder-action-btn {
+                min-width: 120px;
+                font-size: 0.9rem;
+            }
+
+            .composed-char {
+                font-size: 1.1rem;
+                min-width: 30px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle menu">☰</button>
+            <h1 class="logo">PasteBoard</h1>
+            <div class="search-container">
+                <span class="search-icon">🔍</span>
+                <input
+                    type="text"
+                    class="search-input"
+                    id="searchInput"
+                    placeholder="Search symbols, characters, or text..."
+                    autocomplete="off"
+                >
+            </div>
+        </div>
+    </header>
+
+    <!-- Recently Copied Tray -->
+    <div class="recent-tray" id="recentTray">
+        <div class="recent-tray-content">
+            <div class="recent-tray-title">Recently Copied</div>
+            <div class="recent-items" id="recentItems"></div>
+        </div>
+    </div>
+
+    <!-- Sidebar Overlay (Mobile) -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-title">Categories</div>
+            <ul class="category-list" id="categoryList"></ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="content" id="mainContent">
+            <!-- Fancy Text Generator Section -->
+            <section class="fancy-text-section">
+                <div class="fancy-text-header">
+                    <span class="fancy-text-icon">✨</span>
+                    <h2 class="fancy-text-title">Fancy Text Generator</h2>
+                </div>
+                <p class="fancy-text-subtitle">Type your text below and instantly convert it into 25+ stylish Unicode fonts. Click any style to copy!</p>
+
+                <div class="text-input-container">
+                    <textarea
+                        class="text-input"
+                        id="fancyTextInput"
+                        placeholder="Type your text here..."
+                        rows="3"
+                    ></textarea>
+                </div>
+
+                <div class="fancy-styles-grid" id="fancyStylesGrid">
+                    <!-- Styles will be dynamically generated here -->
+                </div>
+            </section>
+
+            <!-- Symbol Categories will be dynamically generated below -->
+        </main>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <div class="toast-icon">✓</div>
+        <div class="toast-content">
+            <div class="toast-title">Copied!</div>
+            <div class="toast-symbol" id="toastSymbol"></div>
+        </div>
+    </div>
+
+    <!-- Build a String Composer Panel -->
+    <div class="string-builder" id="stringBuilder">
+        <div class="string-builder-content">
+            <div class="string-builder-header">
+                <div class="string-builder-title">
+                    🔨 Build a String
+                    <span class="string-count" id="stringCount">(0 characters)</span>
+                </div>
+                <button class="string-builder-toggle" id="toggleBuilder">
+                    ▼ Minimize
+                </button>
+            </div>
+
+            <div class="string-composition-area" id="compositionArea">
+                <div class="empty-composer-hint">
+                    Click any symbol to add it here and build your custom string! ✨
+                </div>
+            </div>
+
+            <div class="string-builder-actions">
+                <button class="builder-action-btn primary" id="copyComposedString" disabled>
+                    📋 Copy Entire String
+                </button>
+                <button class="builder-action-btn" id="addSpace">
+                    ␣ Add Space
+                </button>
+                <button class="builder-action-btn danger" id="clearComposer" disabled>
+                    🗑️ Clear All
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== FANCY TEXT UNICODE MAPPINGS ====================
+
+        // Unicode character mapping helper
+        function mapText(text, charMap, fallback = null) {
+            return text.split('').map(char => {
+                return charMap[char] || (fallback ? fallback[char] : null) || char;
+            }).join('');
+        }
+
+        // Character map generators for Mathematical Alphanumeric Symbols
+        function generateMathMap(baseOffset, upperStart = 65, lowerStart = 97) {
+            const map = {};
+            // Uppercase A-Z
+            for (let i = 0; i < 26; i++) {
+                map[String.fromCharCode(upperStart + i)] = String.fromCodePoint(baseOffset + i);
+            }
+            // Lowercase a-z
+            for (let i = 0; i < 26; i++) {
+                map[String.fromCharCode(lowerStart + i)] = String.fromCodePoint(baseOffset + 26 + i);
+            }
+            return map;
+        }
+
+        // Generate digit maps
+        function generateDigitMap(baseOffset) {
+            const map = {};
+            for (let i = 0; i < 10; i++) {
+                map[String.fromCharCode(48 + i)] = String.fromCodePoint(baseOffset + i);
+            }
+            return map;
+        }
+
+        // Mathematical Bold (𝐀-𝐙, 𝐚-𝐳, 𝟎-𝟗)
+        const boldMap = {
+            ...generateMathMap(0x1D400),
+            ...generateDigitMap(0x1D7CE)
+        };
+
+        // Mathematical Italic (𝐴-𝑍, 𝑎-𝑧)
+        const italicMap = generateMathMap(0x1D434);
+
+        // Mathematical Bold Italic (𝑨-𝒁, 𝒂-𝒛)
+        const boldItalicMap = generateMathMap(0x1D468);
+
+        // Mathematical Script (𝒜-𝒵, 𝒶-𝓏)
+        const scriptMap = generateMathMap(0x1D49C);
+
+        // Mathematical Bold Script (𝓐-𝓩, 𝓪-𝔃)
+        const boldScriptMap = generateMathMap(0x1D4D0);
+
+        // Mathematical Fraktur (𝔄-𝔜, 𝔞-𝔷)
+        const frakturMap = generateMathMap(0x1D504);
+
+        // Mathematical Bold Fraktur (𝕬-𝖟, 𝖆-𝖟)
+        const boldFrakturMap = generateMathMap(0x1D56C);
+
+        // Mathematical Double-Struck (𝔸-ℤ, 𝕒-𝕫, 𝟘-𝟡)
+        const doubleStruckMap = {
+            ...generateMathMap(0x1D538),
+            ...generateDigitMap(0x1D7D8)
+        };
+
+        // Sans-Serif (𝖠-𝖹, 𝖺-𝗓, 𝟢-𝟫)
+        const sansMap = {
+            ...generateMathMap(0x1D5A0),
+            ...generateDigitMap(0x1D7E2)
+        };
+
+        // Sans-Serif Bold (𝗔-𝗭, 𝗮-𝘇, 𝟬-𝟵)
+        const sansBoldMap = {
+            ...generateMathMap(0x1D5D4),
+            ...generateDigitMap(0x1D7EC)
+        };
+
+        // Sans-Serif Italic (𝘈-𝘡, 𝘢-𝘻)
+        const sansItalicMap = generateMathMap(0x1D608);
+
+        // Sans-Serif Bold Italic (𝘼-𝙕, 𝙖-𝙯)
+        const sansBoldItalicMap = generateMathMap(0x1D63C);
+
+        // Monospace (𝙰-𝚉, 𝚊-𝚣, 𝟶-𝟿)
+        const monospaceMap = {
+            ...generateMathMap(0x1D670),
+            ...generateDigitMap(0x1D7F6)
+        };
+
+        // Circled letters (Ⓐ-Ⓩ, ⓐ-ⓩ, ⓪-⑨)
+        const circledMap = {
+            'A': 'Ⓐ', 'B': 'Ⓑ', 'C': 'Ⓒ', 'D': 'Ⓓ', 'E': 'Ⓔ', 'F': 'Ⓕ', 'G': 'Ⓖ', 'H': 'Ⓗ', 'I': 'Ⓘ',
+            'J': 'Ⓙ', 'K': 'Ⓚ', 'L': 'Ⓛ', 'M': 'Ⓜ', 'N': 'Ⓝ', 'O': 'Ⓞ', 'P': 'Ⓟ', 'Q': 'Ⓠ', 'R': 'Ⓡ',
+            'S': 'Ⓢ', 'T': 'Ⓣ', 'U': 'Ⓤ', 'V': 'Ⓥ', 'W': 'Ⓦ', 'X': 'Ⓧ', 'Y': 'Ⓨ', 'Z': 'Ⓩ',
+            'a': 'ⓐ', 'b': 'ⓑ', 'c': 'ⓒ', 'd': 'ⓓ', 'e': 'ⓔ', 'f': 'ⓕ', 'g': 'ⓖ', 'h': 'ⓗ', 'i': 'ⓘ',
+            'j': 'ⓙ', 'k': 'ⓚ', 'l': 'ⓛ', 'm': 'ⓜ', 'n': 'ⓝ', 'o': 'ⓞ', 'p': 'ⓟ', 'q': 'ⓠ', 'r': 'ⓡ',
+            's': 'ⓢ', 't': 'ⓣ', 'u': 'ⓤ', 'v': 'ⓥ', 'w': 'ⓦ', 'x': 'ⓧ', 'y': 'ⓨ', 'z': 'ⓩ',
+            '0': '⓪', '1': '①', '2': '②', '3': '③', '4': '④', '5': '⑤', '6': '⑥', '7': '⑦', '8': '⑧', '9': '⑨'
+        };
+
+        // Circled Negative (🅐-🅩, lowercase not available)
+        const circledNegativeMap = {
+            'A': '🅐', 'B': '🅑', 'C': '🅒', 'D': '🅓', 'E': '🅔', 'F': '🅕', 'G': '🅖', 'H': '🅗', 'I': '🅘',
+            'J': '🅙', 'K': '🅚', 'L': '🅛', 'M': '🅜', 'N': '🅝', 'O': '🅞', 'P': '🅟', 'Q': '🅠', 'R': '🅡',
+            'S': '🅢', 'T': '🅣', 'U': '🅤', 'V': '🅥', 'W': '🅦', 'X': '🅧', 'Y': '🅨', 'Z': '🅩',
+            '0': '⓿'
+        };
+
+        // Squared letters (🄰-🅉)
+        const squaredMap = {
+            'A': '🄰', 'B': '🄱', 'C': '🄲', 'D': '🄳', 'E': '🄴', 'F': '🄵', 'G': '🄶', 'H': '🄷', 'I': '🄸',
+            'J': '🄹', 'K': '🄺', 'L': '🄻', 'M': '🄼', 'N': '🄽', 'O': '🄾', 'P': '🄿', 'Q': '🅀', 'R': '🅁',
+            'S': '🅂', 'T': '🅃', 'U': '🅄', 'V': '🅅', 'W': '🅆', 'X': '🅇', 'Y': '🅈', 'Z': '🅉'
+        };
+
+        // Squared Negative (🅰-🆉)
+        const squaredNegativeMap = {
+            'A': '🅰', 'B': '🅱', 'C': '🅲', 'D': '🅳', 'E': '🅴', 'F': '🅵', 'G': '🅶', 'H': '🅷', 'I': '🅸',
+            'J': '🅹', 'K': '🅺', 'L': '🅻', 'M': '🅼', 'N': '🅽', 'O': '🅾', 'P': '🅿', 'Q': '🆀', 'R': '🆁',
+            'S': '🆂', 'T': '🆃', 'U': '🆄', 'V': '🆅', 'W': '🆆', 'X': '🆇', 'Y': '🆈', 'Z': '🆉'
+        };
+
+        // Fullwidth (Ａ-Ｚ, ａ-ｚ, ０-９)
+        const fullwidthMap = {};
+        for (let i = 33; i <= 126; i++) {
+            fullwidthMap[String.fromCharCode(i)] = String.fromCharCode(i + 0xFEE0);
+        }
+
+        // Small Caps (ᴀ-ᴢ)
+        const smallCapsMap = {
+            'a': 'ᴀ', 'b': 'ʙ', 'c': 'ᴄ', 'd': 'ᴅ', 'e': 'ᴇ', 'f': 'ғ', 'g': 'ɢ', 'h': 'ʜ', 'i': 'ɪ',
+            'j': 'ᴊ', 'k': 'ᴋ', 'l': 'ʟ', 'm': 'ᴍ', 'n': 'ɴ', 'o': 'ᴏ', 'p': 'ᴘ', 'q': 'ǫ', 'r': 'ʀ',
+            's': 's', 't': 'ᴛ', 'u': 'ᴜ', 'v': 'ᴠ', 'w': 'ᴡ', 'x': 'x', 'y': 'ʏ', 'z': 'ᴢ',
+            'A': 'ᴀ', 'B': 'ʙ', 'C': 'ᴄ', 'D': 'ᴅ', 'E': 'ᴇ', 'F': 'ғ', 'G': 'ɢ', 'H': 'ʜ', 'I': 'ɪ',
+            'J': 'ᴊ', 'K': 'ᴋ', 'L': 'ʟ', 'M': 'ᴍ', 'N': 'ɴ', 'O': 'ᴏ', 'P': 'ᴘ', 'Q': 'ǫ', 'R': 'ʀ',
+            'S': 's', 'T': 'ᴛ', 'U': 'ᴜ', 'V': 'ᴠ', 'W': 'ᴡ', 'X': 'x', 'Y': 'ʏ', 'Z': 'ᴢ'
+        };
+
+        // Upside Down
+        const upsideDownMap = {
+            'a': 'ɐ', 'b': 'q', 'c': 'ɔ', 'd': 'p', 'e': 'ǝ', 'f': 'ɟ', 'g': 'ƃ', 'h': 'ɥ', 'i': 'ᴉ',
+            'j': 'ɾ', 'k': 'ʞ', 'l': 'l', 'm': 'ɯ', 'n': 'u', 'o': 'o', 'p': 'd', 'q': 'b', 'r': 'ɹ',
+            's': 's', 't': 'ʇ', 'u': 'n', 'v': 'ʌ', 'w': 'ʍ', 'x': 'x', 'y': 'ʎ', 'z': 'z',
+            'A': '∀', 'B': 'q', 'C': 'Ɔ', 'D': 'p', 'E': 'Ǝ', 'F': 'Ⅎ', 'G': '⅁', 'H': 'H', 'I': 'I',
+            'J': 'ſ', 'K': 'ʞ', 'L': '˥', 'M': 'W', 'N': 'N', 'O': 'O', 'P': 'Ԁ', 'Q': 'Ό', 'R': 'ɹ',
+            'S': 'S', 'T': '┴', 'U': '∩', 'V': 'Λ', 'W': 'M', 'X': 'X', 'Y': '⅄', 'Z': 'Z',
+            '0': '0', '1': 'Ɩ', '2': 'ᄅ', '3': 'Ɛ', '4': 'ㄣ', '5': 'ϛ', '6': '9', '7': 'ㄥ', '8': '8', '9': '6',
+            '.': '˙', ',': '\'', '!': '¡', '?': '¿', '\'': ',', '"': '„'
+        };
+
+        // Superscript
+        const superscriptMap = {
+            '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹',
+            'a': 'ᵃ', 'b': 'ᵇ', 'c': 'ᶜ', 'd': 'ᵈ', 'e': 'ᵉ', 'f': 'ᶠ', 'g': 'ᵍ', 'h': 'ʰ', 'i': 'ⁱ',
+            'j': 'ʲ', 'k': 'ᵏ', 'l': 'ˡ', 'm': 'ᵐ', 'n': 'ⁿ', 'o': 'ᵒ', 'p': 'ᵖ', 'r': 'ʳ', 's': 'ˢ',
+            't': 'ᵗ', 'u': 'ᵘ', 'v': 'ᵛ', 'w': 'ʷ', 'x': 'ˣ', 'y': 'ʸ', 'z': 'ᶻ',
+            'A': 'ᴬ', 'B': 'ᴮ', 'D': 'ᴰ', 'E': 'ᴱ', 'G': 'ᴳ', 'H': 'ᴴ', 'I': 'ᴵ', 'J': 'ᴶ',
+            'K': 'ᴷ', 'L': 'ᴸ', 'M': 'ᴹ', 'N': 'ᴺ', 'O': 'ᴼ', 'P': 'ᴾ', 'R': 'ᴿ', 'T': 'ᵀ',
+            'U': 'ᵁ', 'V': 'ⱽ', 'W': 'ᵂ'
+        };
+
+        // Subscript
+        const subscriptMap = {
+            '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄', '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉',
+            'a': 'ₐ', 'e': 'ₑ', 'h': 'ₕ', 'i': 'ᵢ', 'j': 'ⱼ', 'k': 'ₖ', 'l': 'ₗ', 'm': 'ₘ',
+            'n': 'ₙ', 'o': 'ₒ', 'p': 'ₚ', 'r': 'ᵣ', 's': 'ₛ', 't': 'ₜ', 'u': 'ᵤ', 'v': 'ᵥ', 'x': 'ₓ'
+        };
+
+        // Combining diacritics for strikethrough and underline
+        const STRIKETHROUGH = '\u0336';
+        const UNDERLINE = '\u0332';
+
+        // Text conversion functions
+        const textConverters = {
+            'bold': (text) => mapText(text, boldMap),
+            'italic': (text) => mapText(text, italicMap),
+            'boldItalic': (text) => mapText(text, boldItalicMap),
+            'script': (text) => mapText(text, scriptMap),
+            'boldScript': (text) => mapText(text, boldScriptMap),
+            'fraktur': (text) => mapText(text, frakturMap),
+            'boldFraktur': (text) => mapText(text, boldFrakturMap),
+            'doubleStruck': (text) => mapText(text, doubleStruckMap),
+            'sans': (text) => mapText(text, sansMap),
+            'sansBold': (text) => mapText(text, sansBoldMap),
+            'sansItalic': (text) => mapText(text, sansItalicMap),
+            'sansBoldItalic': (text) => mapText(text, sansBoldItalicMap),
+            'monospace': (text) => mapText(text, monospaceMap),
+            'circled': (text) => mapText(text, circledMap),
+            'circledNegative': (text) => mapText(text, circledNegativeMap, circledMap),
+            'squared': (text) => mapText(text, squaredMap),
+            'squaredNegative': (text) => mapText(text, squaredNegativeMap),
+            'fullwidth': (text) => mapText(text, fullwidthMap),
+            'smallCaps': (text) => mapText(text, smallCapsMap),
+            'upsideDown': (text) => mapText(text, upsideDownMap).split('').reverse().join(''),
+            'strikethrough': (text) => text.split('').join(STRIKETHROUGH) + STRIKETHROUGH,
+            'underline': (text) => text.split('').join(UNDERLINE) + UNDERLINE,
+            'superscript': (text) => mapText(text, superscriptMap),
+            'subscript': (text) => mapText(text, subscriptMap),
+            'bubble': (text) => mapText(text, circledMap)
+        };
+
+        // Style definitions
+        const fancyTextStyles = [
+            { id: 'bold', name: 'Bold', converter: textConverters.bold },
+            { id: 'italic', name: 'Italic', converter: textConverters.italic },
+            { id: 'boldItalic', name: 'Bold Italic', converter: textConverters.boldItalic },
+            { id: 'script', name: 'Script/Cursive', converter: textConverters.script },
+            { id: 'boldScript', name: 'Bold Script', converter: textConverters.boldScript },
+            { id: 'fraktur', name: 'Fraktur/Gothic', converter: textConverters.fraktur },
+            { id: 'boldFraktur', name: 'Bold Fraktur', converter: textConverters.boldFraktur },
+            { id: 'doubleStruck', name: 'Double-Struck', converter: textConverters.doubleStruck },
+            { id: 'sans', name: 'Sans-Serif', converter: textConverters.sans },
+            { id: 'sansBold', name: 'Sans-Serif Bold', converter: textConverters.sansBold },
+            { id: 'sansItalic', name: 'Sans-Serif Italic', converter: textConverters.sansItalic },
+            { id: 'sansBoldItalic', name: 'Sans-Serif Bold Italic', converter: textConverters.sansBoldItalic },
+            { id: 'monospace', name: 'Monospace', converter: textConverters.monospace },
+            { id: 'circled', name: 'Circled', converter: textConverters.circled },
+            { id: 'circledNegative', name: 'Circled Negative', converter: textConverters.circledNegative },
+            { id: 'squared', name: 'Squared', converter: textConverters.squared },
+            { id: 'squaredNegative', name: 'Squared Negative', converter: textConverters.squaredNegative },
+            { id: 'fullwidth', name: 'Fullwidth', converter: textConverters.fullwidth },
+            { id: 'smallCaps', name: 'Small Caps', converter: textConverters.smallCaps },
+            { id: 'upsideDown', name: 'Upside Down', converter: textConverters.upsideDown },
+            { id: 'strikethrough', name: 'Strikethrough', converter: textConverters.strikethrough },
+            { id: 'underline', name: 'Underline', converter: textConverters.underline },
+            { id: 'subscript', name: 'Subscript', converter: textConverters.subscript },
+            { id: 'superscript', name: 'Superscript', converter: textConverters.superscript },
+            { id: 'bubble', name: 'Bubble Text', converter: textConverters.bubble }
+        ];
+
+        // ==================== DATA: SYMBOL CATEGORIES ====================
+        const symbolCategories = [
+            {
+                id: 'colorSymbols',
+                name: 'Color Symbols & Emoji',
+                icon: '🎨',
+                symbols: [
+                    // Hearts
+                    '❤️', '🧡', '💛', '💚', '💙', '💜', '🖤', '🤍', '🤎', '💔', '❣️', '💕', '💞', '💓', '💗', '💖', '💘', '💝',
+                    // Shapes
+                    '🔴', '🟠', '🟡', '🟢', '🔵', '🟣', '🟤', '⚫', '⚪', '🟥', '🟧', '🟨', '🟩', '🟦', '🟪', '🟫', '⬛', '⬜',
+                    '◼️', '◻️', '◾', '◽', '▪️', '▫️', '🔶', '🔷', '🔸', '🔹', '🔺', '🔻', '💠', '🔘', '🔳', '🔲',
+                    // Stars & Sparkles
+                    '✨', '⭐', '🌟', '💫', '⚡', '🔥', '💥', '✴️', '🌠', '☄️',
+                    // Weather & Nature
+                    '☀️', '🌤️', '⛅', '🌥️', '☁️', '🌦️', '🌧️', '⛈️', '🌩️', '🌨️', '❄️', '☃️', '⛄', '🌬️', '💨', '🌪️', '🌫️', '🌈', '☔', '💧', '💦',
+                    '🌙', '🌛', '🌜', '🌚', '🌝', '🌞', '⭐', '🌟', '✨', '⚡', '🔥',
+                    // Hands & Gestures
+                    '👍', '👎', '👌', '✌️', '🤞', '🤟', '🤘', '🤙', '👈', '👉', '👆', '👇', '☝️', '✋', '🤚', '🖐️', '🖖', '👋', '🤝',
+                    '🙏', '✍️', '💅', '🤳', '💪', '🦵', '🦶', '👂', '👃', '🧠', '👀', '👁️', '👅', '👄',
+                    // Faces - Smileys
+                    '😀', '😃', '😄', '😁', '😆', '😅', '🤣', '😂', '🙂', '🙃', '😉', '😊', '😇',
+                    // Faces - Love
+                    '🥰', '😍', '🤩', '😘', '😗', '😚', '😙', '🥲',
+                    // Faces - Tongue
+                    '😋', '😛', '😜', '🤪', '😝', '🤑',
+                    // Faces - Neutral
+                    '🤗', '🤭', '🤫', '🤔', '🤐', '🤨', '😐', '😑', '😶', '😏', '😒', '🙄', '😬', '🤥',
+                    // Faces - Sleepy
+                    '😌', '😔', '😪', '🤤', '😴',
+                    // Faces - Unwell
+                    '😷', '🤒', '🤕', '🤢', '🤮', '🤧', '🥵', '🥶', '🥴', '😵', '🤯', '🤠',
+                    // Faces - Concerned
+                    '😕', '😟', '🙁', '☹️', '😮', '😯', '😲', '😳', '🥺', '😦', '😧', '😨', '😰', '😥', '😢', '😭', '😱', '😖', '😣', '😞', '😓', '😩', '😫', '🥱',
+                    // Faces - Negative
+                    '😤', '😡', '😠', '🤬', '😈', '👿', '💀', '☠️',
+                    // Animals & Nature
+                    '🐶', '🐱', '🐭', '🐹', '🐰', '🦊', '🐻', '🐼', '🐨', '🐯', '🦁', '🐮', '🐷', '🐸', '🐵', '🐔', '🐧', '🐦', '🐤', '🐣', '🐥',
+                    '🦆', '🦅', '🦉', '🦇', '🐺', '🐗', '🐴', '🦄', '🐝', '🐛', '🦋', '🐌', '🐞', '🐜', '🦟', '🦗', '🕷️', '🦂',
+                    '🐢', '🐍', '🦎', '🦖', '🦕', '🐙', '🦑', '🦐', '🦞', '🦀', '🐡', '🐠', '🐟', '🐬', '🐳', '🐋', '🦈', '🐊', '🐅', '🐆', '🦓', '🦍', '🦧', '🐘', '🦛', '🦏', '🐪', '🐫', '🦒', '🦘', '🦬', '🐃', '🐂', '🐄', '🐎', '🐖', '🐏', '🐑', '🦙', '🐐', '🦌', '🐕', '🐩', '🦮', '🐈', '🐓', '🦃', '🦚', '🦜', '🦢', '🦩', '🕊️', '🐇', '🦝', '🦨', '🦡', '🦦', '🦥', '🐁', '🐀', '🐿️', '🦔',
+                    // Food & Drink
+                    '🍎', '🍏', '🍊', '🍋', '🍌', '🍉', '🍇', '🍓', '🍈', '🍒', '🍑', '🥭', '🍍', '🥥', '🥝', '🍅', '🍆', '🥑', '🥦', '🥬', '🥒', '🌶️', '🌽', '🥕', '🧄', '🧅', '🥔', '🍠', '🥐', '🥯', '🍞', '🥖', '🥨', '🧀', '🥚', '🍳', '🧈', '🥞', '🧇', '🥓', '🥩', '🍗', '🍖', '🦴', '🌭', '🍔', '🍟', '🍕', '🥪', '🥙', '🧆', '🌮', '🌯', '🥗', '🥘', '🥫', '🍝', '🍜', '🍲', '🍛', '🍣', '🍱', '🥟', '🦪', '🍤', '🍙', '🍚', '🍘', '🍥', '🥠', '🥮', '🍢', '🍡', '🍧', '🍨', '🍦', '🥧', '🧁', '🍰', '🎂', '🍮', '🍭', '🍬', '🍫', '🍿', '🍩', '🍪', '🌰', '🥜', '🍯',
+                    '🥛', '🍼', '☕', '🍵', '🧃', '🥤', '🍶', '🍺', '🍻', '🥂', '🍷', '🥃', '🍸', '🍹', '🧉', '🍾', '🧊',
+                    // Activities & Sports
+                    '⚽', '🏀', '🏈', '⚾', '🥎', '🎾', '🏐', '🏉', '🥏', '🎱', '🪀', '🏓', '🏸', '🏒', '🏑', '🥍', '🏏', '🥅', '⛳', '🪁', '🏹', '🎣', '🤿', '🥊', '🥋', '🎽', '🛹', '🛼', '🛷', '⛸️', '🥌', '🎿', '⛷️', '🏂', '🪂', '🏋️', '🤼', '🤸', '🤺', '⛹️', '🤾', '🏌️', '🏇', '🧘', '🏊', '🤽', '🚣', '🧗', '🚴', '🚵', '🎪', '🎭', '🎨', '🎬', '🎤', '🎧', '🎼', '🎹', '🥁', '🎷', '🎺', '🎸', '🪕', '🎻', '🎲', '♟️', '🎯', '🎳', '🎮', '🎰', '🧩',
+                    // Travel & Places
+                    '🚗', '🚕', '🚙', '🚌', '🚎', '🏎️', '🚓', '🚑', '🚒', '🚐', '🚚', '🚛', '🚜', '🦯', '🦽', '🦼', '🛴', '🚲', '🛵', '🏍️', '🛺', '🚨', '🚔', '🚍', '🚘', '🚖', '🚡', '🚠', '🚟', '🚃', '🚋', '🚞', '🚝', '🚄', '🚅', '🚈', '🚂', '🚆', '🚇', '🚊', '🚉', '✈️', '🛫', '🛬', '🛩️', '💺', '🛰️', '🚁', '🛶', '⛵', '🚤', '🛥️', '🛳️', '⛴️', '🚢', '⚓', '⛽', '🚧', '🚦', '🚥', '🚏', '🗺️', '🗿', '🗽', '🗼', '🏰', '🏯', '🏟️', '🎡', '🎢', '🎠', '⛲', '⛱️', '🏖️', '🏝️', '🏜️', '🌋', '⛰️', '🏔️', '🗻', '🏕️', '⛺', '🏠', '🏡', '🏘️', '🏚️', '🏗️', '🏭', '🏢', '🏬', '🏣', '🏤', '🏥', '🏦', '🏨', '🏪', '🏫', '🏩', '💒', '🏛️', '⛪', '🕌', '🕍', '🛕', '🕋', '⛩️',
+                    // Objects
+                    '⌚', '📱', '📲', '💻', '⌨️', '🖥️', '🖨️', '🖱️', '🖲️', '🕹️', '🗜️', '💾', '💿', '📀', '📼', '📷', '📸', '📹', '🎥', '📽️', '🎞️', '📞', '☎️', '📟', '📠', '📺', '📻', '🎙️', '🎚️', '🎛️', '🧭', '⏱️', '⏲️', '⏰', '🕰️', '⌛', '⏳', '📡', '🔋', '🔌', '💡', '🔦', '🕯️', '🪔', '🧯', '🛢️', '💸', '💵', '💴', '💶', '💷', '💰', '💳', '💎', '⚖️', '🧰', '🔧', '🔨', '⚒️', '🛠️', '⛏️', '🔩', '⚙️', '🧱', '⛓️', '🧲', '🔫', '💣', '🧨', '🪓', '🔪', '🗡️', '⚔️', '🛡️', '🚬', '⚰️', '⚱️', '🏺', '🔮', '📿', '🧿', '💈', '⚗️', '🔭', '🔬', '🕳️', '🩹', '🩺', '💊', '💉', '🩸', '🧬', '🦠', '🧫', '🧪', '🌡️', '🧹', '🧺', '🧻', '🚽', '🚰', '🚿', '🛁', '🛀', '🧼', '🪒', '🧽', '🧴', '🛎️', '🔑', '🗝️', '🚪', '🪑', '🛋️', '🛏️', '🧸', '🖼️', '🛍️', '🛒', '🎁', '🎈', '🎏', '🎀', '🎊', '🎉', '🎎', '🏮', '🎐', '🧧', '✉️', '📩', '📨', '📧', '💌', '📥', '📤', '📦', '🏷️', '📪', '📫', '📬', '📭', '📮', '📯', '📜', '📃', '📄', '📑', '🧾', '📊', '📈', '📉', '🗒️', '🗓️', '📆', '📅', '🗑️', '📇', '🗃️', '🗳️', '🗄️', '📋', '📁', '📂', '🗂️', '🗞️', '📰', '📓', '📔', '📒', '📕', '📗', '📘', '📙', '📚', '📖', '🔖', '🧷', '🔗', '📎', '🖇️', '📐', '📏', '🧮', '📌', '📍', '✂️', '🖊️', '🖋️', '✒️', '🖌️', '🖍️', '📝', '✏️', '🔍', '🔎', '🔏', '🔐', '🔒', '🔓'
+                ]
+            },
+            {
+                id: 'arrows',
+                name: 'Arrows',
+                icon: '→',
+                symbols: [
+                    '→', '←', '↑', '↓', '↔', '↕', '↖', '↗', '↘', '↙',
+                    '⇒', '⇐', '⇑', '⇓', '⇔', '⇕', '⇖', '⇗', '⇘', '⇙',
+                    '⟵', '⟶', '⟷', '⟸', '⟹', '⟺', '➔', '➘', '➙', '➚',
+                    '➛', '➜', '➝', '➞', '➟', '➠', '➡', '➢', '➣', '➤',
+                    '➥', '➦', '➧', '➨', '➩', '➪', '➫', '➬', '➭', '➮',
+                    '➯', '➱', '➲', '➳', '➴', '➵', '➶', '➷', '➸', '➹',
+                    '➺', '➻', '➼', '➽', '➾', '⬅', '⬆', '⬇', '⬈', '⬉',
+                    '⬊', '⬋', '⬌', '⬍', '⬎', '⬏', '⬐', '⬑', '⤴', '⤵',
+                    '⇄', '⇅', '⇆', '⇇', '⇈', '⇉', '⇊', '⇋', '⇌', '⇍',
+                    '⇎', '⇏', '⇐', '⇑', '⇒', '⇓', '⇔', '⇕', '⇖', '⇗',
+                    '⇘', '⇙', '⇚', '⇛', '⇜', '⇝', '⇞', '⇟', '⇠', '⇡',
+                    '⇢', '⇣', '⇤', '⇥', '⇦', '⇧', '⇨', '⇩', '⇪', '↞',
+                    '↟', '↠', '↡', '↢', '↣', '↤', '↥', '↦', '↧', '↨',
+                    '↩', '↪', '↫', '↬', '↭', '↮', '↯', '↰', '↱', '↲',
+                    '↳', '↴', '↵', '↶', '↷', '↸', '↹', '↺', '↻', '↼',
+                    '↽', '↾', '↿', '⇀', '⇁', '⇂', '⇃', '⟰', '⟱', '⟲',
+                    '⟳', '⟴', '⟿', '⤀', '⤁', '⤂', '⤃', '⤄', '⤅', '⤆',
+                    '⤇', '⤈', '⤉', '⤊', '⤋', '⤌', '⤍', '⤎', '⤏', '⤐',
+                    '⤑', '⤒', '⤓', '⤔', '⤕', '⤖', '⤗', '⤘', '⤙', '⤚',
+                    '⤛', '⤜', '⤝', '⤞', '⤟', '⤠', '⤡', '⤢', '⤣', '⤤',
+                    '⤥', '⤦', '⤧', '⤨', '⤩', '⤪', '⤫', '⤬', '⤭', '⤮',
+                    '⤯', '⤰', '⤱', '⤲', '⤳', '⤶', '⤷', '⤸', '⤹', '⤺',
+                    '⤻', '⤼', '⤽', '⤾', '⤿', '⥀', '⥁', '⥂', '⥃', '⥄',
+                    '⥅', '⥆', '⥇', '⥈', '⥉', '⥊', '⥋', '⥌', '⥍', '⥎',
+                    '⥏', '⥐', '⥑', '⥒', '⥓', '⥔', '⥕', '⥖', '⥗', '⥘',
+                    '⥙', '⥚', '⥛', '⥜', '⥝', '⥞', '⥟', '⥠', '⥡', '⥢',
+                    '⥣', '⥤', '⥥', '⥦', '⥧', '⥨', '⥩', '⥪', '⥫', '⥬',
+                    '⥭', '⥮', '⥯', '⥰', '⥱', '⥲', '⥳', '⥴', '⥵', '⥶',
+                    '⥷', '⥸', '⥹', '⥺', '⥻', '⬀', '⬁', '⬂', '⬃', '⬄',
+                    '⬅', '⬆', '⬇', '⬈', '⬉', '⬊', '⬋', '⬌', '⬍', '⬎',
+                    '⬏', '⬐', '⬑', '⬒', '⬓', '⬔', '⬕', '⬖', '⬗', '⬘',
+                    '⬙', '⬚', '⬛', '⬜', '⬝', '⬞', '⬟', '⬠', '⬡', '⬢',
+                    '⬣', '⬤', '⬥', '⬦', '⬧', '⬨', '⬩', '⬪', '⬫', '⬬'
+                ]
+            },
+            {
+                id: 'stars',
+                name: 'Stars & Decorative',
+                icon: '★',
+                symbols: [
+                    '★', '☆', '✦', '✧', '✩', '✪', '✫', '✬', '✭', '✮',
+                    '✯', '✰', '✱', '✲', '✳', '✴', '✵', '✶', '✷', '✸',
+                    '✹', '✺', '✻', '✼', '✽', '✾', '✿', '❀', '❁', '❂',
+                    '❃', '❄', '❅', '❆', '❇', '❈', '❉', '❊', '❋', '❖',
+                    '⭐', '🌟', '💫', '✨', '⚝', '☀', '☼', '☽', '☾', '🌙',
+                    '※', '⁂', '⁎', '⁕', '∗', '⊛', '⋆', '◊', '❖', '◈',
+                    '꙳', '°', '˚', '⊹', '٭', '✢', '✣', '✤', '✥', '❋',
+                    '✺', '⁕', '❃', '❉', '❋', '✼', '❊', '✿', '❀', '✾',
+                    '✽', '✻', '✹', '✸', '✷', '✶', '✵', '✴', '✳', '✲',
+                    '⍟', '★', '☆', '✪', '✫', '✬', '✭', '✮', '✯', '✰',
+                    '✡', '⚝', '✢', '✣', '✤', '✥', '✦', '✧', '⛤', '⛥',
+                    '⛦', '⛧', '❂', '⁂', '✱', '※', '＊', '﹡', '⊹', '٭'
+                ]
+            },
+            {
+                id: 'boxes',
+                name: 'Box Drawing',
+                icon: '┌',
+                symbols: [
+                    '─', '━', '│', '┃', '┄', '┅', '┆', '┇', '┈', '┉',
+                    '┊', '┋', '┌', '┍', '┎', '┏', '┐', '┑', '┒', '┓',
+                    '└', '┕', '┖', '┗', '┘', '┙', '┚', '┛', '├', '┝',
+                    '┞', '┟', '┠', '┡', '┢', '┣', '┤', '┥', '┦', '┧',
+                    '┨', '┩', '┪', '┫', '┬', '┭', '┮', '┯', '┰', '┱',
+                    '┲', '┳', '┴', '┵', '┶', '┷', '┸', '┹', '┺', '┻',
+                    '┼', '┽', '┾', '┿', '╀', '╁', '╂', '╃', '╄', '╅',
+                    '╆', '╇', '╈', '╉', '╊', '╋', '╌', '╍', '╎', '╏',
+                    '═', '║', '╒', '╓', '╔', '╕', '╖', '╗', '╘', '╙',
+                    '╚', '╛', '╜', '╝', '╞', '╟', '╠', '╡', '╢', '╣',
+                    '╤', '╥', '╦', '╧', '╨', '╩', '╪', '╫', '╬', '╭',
+                    '╮', '╯', '╰', '╱', '╲', '╳', '╴', '╵', '╶', '╷',
+                    '╸', '╹', '╺', '╻', '╼', '╽', '╾', '╿', '▀', '▁',
+                    '▂', '▃', '▄', '▅', '▆', '▇', '█', '▉', '▊', '▋',
+                    '▌', '▍', '▎', '▏', '▐', '░', '▒', '▓', '▔', '▕',
+                    '▖', '▗', '▘', '▙', '▚', '▛', '▜', '▝', '▞', '▟',
+                    '■', '□', '▢', '▣', '▤', '▥', '▦', '▧', '▨', '▩',
+                    '▪', '▫', '▬', '▭', '▮', '▯', '▰', '▱', '▲', '△',
+                    '▴', '▵', '▶', '▷', '▸', '▹', '►', '▻', '▼', '▽',
+                    '▾', '▿', '◀', '◁', '◂', '◃', '◄', '◅', '◆', '◇',
+                    '◈', '◉', '◊', '○', '◌', '◍', '◎', '●', '◐', '◑',
+                    '◒', '◓', '◔', '◕', '◖', '◗', '◘', '◙', '◚', '◛',
+                    '◜', '◝', '◞', '◟', '◠', '◡', '◢', '◣', '◤', '◥',
+                    '◦', '◧', '◨', '◩', '◪', '◫', '◬', '◭', '◮', '◯'
+                ]
+            },
+            {
+                id: 'blocks',
+                name: 'Block Elements',
+                icon: '█',
+                symbols: [
+                    '█', '▀', '▄', '▌', '▐', '░', '▒', '▓', '■', '□',
+                    '▪', '▫', '▬', '▭', '▮', '▯', '▰', '▱', '◆', '◇',
+                    '◈', '◉', '◊', '○', '◌', '◍', '◎', '●', '◐', '◑',
+                    '◒', '◓', '◔', '◕', '◖', '◗', '◘', '◙', '◚', '◛',
+                    '◜', '◝', '◞', '◟', '◠', '◡', '◧', '◨', '◩', '◪',
+                    '◫', '◬', '◭', '◮', '◯', '▲', '△', '▴', '▵', '▶',
+                    '▷', '▸', '▹', '►', '▻', '▼', '▽', '▾', '▿', '◀',
+                    '◁', '◂', '◃', '◄', '◅', '⬛', '⬜', '◼', '◻', '◾'
+                ]
+            },
+            {
+                id: 'math',
+                name: 'Math & Logic',
+                icon: '∑',
+                symbols: [
+                    '+', '−', '±', '×', '÷', '=', '≠', '≈', '≡', '≢',
+                    '<', '>', '≤', '≥', '≪', '≫', '∞', '∝', '∑', '∏',
+                    '√', '∛', '∜', '∫', '∬', '∭', '∮', '∂', '∆', '∇',
+                    '∈', '∉', '∋', '∌', '⊂', '⊃', '⊄', '⊅', '⊆', '⊇',
+                    '∩', '∪', '⊓', '⊔', '⊕', '⊖', '⊗', '⊘', '⊙', '⊚',
+                    '⊛', '⊜', '⊝', '⊞', '⊟', '⊠', '⊡', '∀', '∃', '∄',
+                    '∅', '∧', '∨', '¬', '⊤', '⊥', '⊢', '⊣', '⊨', '⊬',
+                    '∴', '∵', '∶', '∷', '∼', '∽', '≁', '≃', '≅', '≇'
+                ]
+            },
+            {
+                id: 'currency',
+                name: 'Currency',
+                icon: '$',
+                symbols: [
+                    '$', '¢', '£', '€', '¥', '₹', '₽', '₩', '₪', '₱',
+                    '₦', '₨', '₡', '₵', '₴', '₸', '₺', '₼', '₾', '₿',
+                    '฿', '₮', '₲', '₳', '₵', '₶', '₷', '₸', '₹', '₺',
+                    '﷼', '₢', '₣', '₤', '₥', '₧', '₰', '៛', '₠', '₫'
+                ]
+            },
+            {
+                id: 'hearts',
+                name: 'Hearts & Emoticons',
+                icon: '♥',
+                symbols: [
+                    '♥', '♡', '❤', '❥', '❦', '❧', '💕', '💖', '💗', '💘',
+                    '💙', '💚', '💛', '💜', '💝', '💞', '💟', '☺', '☻', '☹',
+                    '😀', '😁', '😂', '😃', '😄', '😅', '😆', '😇', '😈', '😉',
+                    '😊', '😋', '😌', '😍', '😎', '😏', 'ツ', 'シ', 'ッ', '㋡',
+                    '〠', '〄', '웃', '유', '♩', '♪', '♫', '♬', '☮', '☯'
+                ]
+            },
+            {
+                id: 'music',
+                name: 'Music & Misc',
+                icon: '♪',
+                symbols: [
+                    '♩', '♪', '♫', '♬', '♭', '♮', '♯', '𝄞', '𝄢', '𝄫',
+                    '§', '¶', '†', '‡', '©', '®', '™', '°', '℃', '℉',
+                    'ℓ', '№', '℮', '℗', '℠', 'Ω', 'μ', 'π', 'Σ', '∞',
+                    '☀', '☁', '☂', '☃', '☄', '★', '☆', '☇', '☈', '☉',
+                    '☊', '☋', '☌', '☍', '☎', '☏', '☐', '☑', '☒', '☓',
+                    '♠', '♣', '♥', '♦', '♤', '♧', '♡', '♢', '⚀', '⚁',
+                    '⚂', '⚃', '⚄', '⚅', '⚐', '⚑', '⚠', '⚡', '⚢', '⚣'
+                ]
+            },
+            {
+                id: 'bullets',
+                name: 'Bullets & Checkmarks',
+                icon: '✓',
+                symbols: [
+                    '•', '◦', '∙', '⋅', '⋆', '⁃', '⁌', '⁍', '‣', '⁎',
+                    '⁕', '⁜', '⁂', '※', '▪', '▫', '◘', '◙', '○', '●',
+                    '◯', '◉', '◎', '⦾', '⦿', '✓', '✔', '✕', '✖', '✗',
+                    '✘', '☐', '☑', '☒', '⛝', '⛞', '⛟', '☓', '☒', '☑',
+                    '✅', '❎', '❌', '✅', '🗸', '⮽', '⮾', '⮿', '⯀', '⯁'
+                ]
+            },
+            {
+                id: 'braille',
+                name: 'Braille Patterns',
+                icon: '⠿',
+                symbols: [
+                    '⠀', '⠁', '⠂', '⠃', '⠄', '⠅', '⠆', '⠇', '⠈', '⠉',
+                    '⠊', '⠋', '⠌', '⠍', '⠎', '⠏', '⠐', '⠑', '⠒', '⠓',
+                    '⠔', '⠕', '⠖', '⠗', '⠘', '⠙', '⠚', '⠛', '⠜', '⠝',
+                    '⠞', '⠟', '⠠', '⠡', '⠢', '⠣', '⠤', '⠥', '⠦', '⠧',
+                    '⠨', '⠩', '⠪', '⠫', '⠬', '⠭', '⠮', '⠯', '⠰', '⠱',
+                    '⠲', '⠳', '⠴', '⠵', '⠶', '⠷', '⠸', '⠹', '⠺', '⠻',
+                    '⠼', '⠽', '⠾', '⠿', '⡀', '⡁', '⡂', '⡃', '⡄', '⡅',
+                    '⡆', '⡇', '⡈', '⡉', '⡊', '⡋', '⡌', '⡍', '⡎', '⡏'
+                ]
+            }
+        ];
+
+        // ==================== STATE MANAGEMENT ====================
+        const state = {
+            recentlyCopied: [],
+            maxRecent: 15,
+            activeCategory: null,
+            searchQuery: ''
+        };
+
+        // ==================== LOCAL STORAGE ====================
+        const STORAGE_KEY = 'pasteboard_recent';
+
+        function loadRecentFromStorage() {
+            try {
+                const stored = localStorage.getItem(STORAGE_KEY);
+                if (stored) {
+                    state.recentlyCopied = JSON.parse(stored);
+                }
+            } catch (e) {
+                console.error('Failed to load recent items:', e);
+            }
+        }
+
+        function saveRecentToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state.recentlyCopied));
+            } catch (e) {
+                console.error('Failed to save recent items:', e);
+            }
+        }
+
+        function addToRecent(symbol) {
+            // Remove if already exists
+            state.recentlyCopied = state.recentlyCopied.filter(s => s !== symbol);
+            // Add to front
+            state.recentlyCopied.unshift(symbol);
+            // Trim to max
+            if (state.recentlyCopied.length > state.maxRecent) {
+                state.recentlyCopied = state.recentlyCopied.slice(0, state.maxRecent);
+            }
+            saveRecentToStorage();
+            renderRecentTray();
+        }
+
+        // ==================== CLIPBOARD FUNCTIONALITY ====================
+        async function copyToClipboard(symbol, element) {
+            try {
+                await navigator.clipboard.writeText(symbol);
+
+                // Add visual feedback
+                element.classList.add('copied');
+                setTimeout(() => element.classList.remove('copied'), 500);
+
+                // Show toast
+                showToast(symbol);
+
+                // Add to recent
+                addToRecent(symbol);
+            } catch (err) {
+                console.error('Failed to copy:', err);
+                // Fallback for older browsers
+                fallbackCopy(symbol, element);
+            }
+        }
+
+        function fallbackCopy(symbol, element) {
+            const textarea = document.createElement('textarea');
+            textarea.value = symbol;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+
+            try {
+                document.execCommand('copy');
+                element.classList.add('copied');
+                setTimeout(() => element.classList.remove('copied'), 500);
+                showToast(symbol);
+                addToRecent(symbol);
+            } catch (err) {
+                console.error('Fallback copy failed:', err);
+            }
+
+            document.body.removeChild(textarea);
+        }
+
+        // ==================== TOAST NOTIFICATION ====================
+        let toastTimeout;
+
+        function showToast(symbol) {
+            const toast = document.getElementById('toast');
+            const toastSymbol = document.getElementById('toastSymbol');
+
+            // Clear existing timeout
+            if (toastTimeout) {
+                clearTimeout(toastTimeout);
+            }
+
+            // Update content
+            toastSymbol.textContent = symbol;
+
+            // Show toast
+            toast.classList.add('show');
+
+            // Hide after 2 seconds
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+
+        // ==================== RENDER FUNCTIONS ====================
+        function renderCategories() {
+            const categoryList = document.getElementById('categoryList');
+            const mainContent = document.getElementById('mainContent');
+
+            // Render sidebar categories
+            categoryList.innerHTML = symbolCategories.map(category => `
+                <li class="category-item">
+                    <a class="category-link" data-category="${category.id}">
+                        <span class="category-icon">${category.icon}</span>
+                        <span>${category.name}</span>
+                    </a>
+                </li>
+            `).join('');
+
+            // Render main content sections
+            mainContent.innerHTML = symbolCategories.map(category => `
+                <section class="category-section" id="section-${category.id}" data-category="${category.id}">
+                    <div class="category-header">
+                        <span class="category-header-icon">${category.icon}</span>
+                        <h2 class="category-title">${category.name}</h2>
+                        <span class="category-count">(${category.symbols.length} symbols)</span>
+                    </div>
+                    <div class="symbols-grid">
+                        ${category.symbols.map(symbol => `
+                            <div class="symbol-cell" data-symbol="${symbol}" title="Click to copy">
+                                ${symbol}
+                            </div>
+                        `).join('')}
+                    </div>
+                </section>
+            `).join('');
+
+            // Add click listeners to sidebar
+            document.querySelectorAll('.category-link').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const categoryId = link.dataset.category;
+                    scrollToCategory(categoryId);
+                    setActiveCategory(categoryId);
+                    closeMobileMenu();
+                });
+            });
+
+            // Add click listeners to symbol cells
+            document.querySelectorAll('.symbol-cell').forEach(cell => {
+                cell.addEventListener('click', (e) => {
+                    const symbol = cell.dataset.symbol;
+
+                    // Check if Shift key is held - if so, add to composer instead of copying
+                    if (e.shiftKey) {
+                        addToComposer(symbol);
+                        cell.classList.add('copied');
+                        setTimeout(() => cell.classList.remove('copied'), 300);
+                    } else {
+                        copyToClipboard(symbol, cell);
+                        // Also add to composer
+                        addToComposer(symbol);
+                    }
+                });
+            });
+        }
+
+        function renderRecentTray() {
+            const recentTray = document.getElementById('recentTray');
+            const recentItems = document.getElementById('recentItems');
+
+            if (state.recentlyCopied.length === 0) {
+                recentTray.classList.remove('active');
+                return;
+            }
+
+            recentTray.classList.add('active');
+            recentItems.innerHTML = state.recentlyCopied.map(symbol => `
+                <div class="recent-item" data-symbol="${symbol}" title="Click to copy">
+                    ${symbol}
+                </div>
+            `).join('');
+
+            // Add click listeners
+            document.querySelectorAll('.recent-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    const symbol = item.dataset.symbol;
+                    copyToClipboard(symbol, item);
+                });
+            });
+        }
+
+        // ==================== NAVIGATION ====================
+        function scrollToCategory(categoryId) {
+            const section = document.getElementById(`section-${categoryId}`);
+            if (section) {
+                section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        function setActiveCategory(categoryId) {
+            state.activeCategory = categoryId;
+
+            // Update sidebar
+            document.querySelectorAll('.category-link').forEach(link => {
+                if (link.dataset.category === categoryId) {
+                    link.classList.add('active');
+                } else {
+                    link.classList.remove('active');
+                }
+            });
+        }
+
+        // ==================== SEARCH FUNCTIONALITY ====================
+        function performSearch(query) {
+            state.searchQuery = query.toLowerCase().trim();
+            const sections = document.querySelectorAll('.category-section');
+            let hasResults = false;
+
+            if (!state.searchQuery) {
+                // Show all
+                sections.forEach(section => {
+                    section.style.display = 'block';
+                    const cells = section.querySelectorAll('.symbol-cell');
+                    cells.forEach(cell => cell.style.display = 'flex');
+                });
+                return;
+            }
+
+            sections.forEach(section => {
+                const categoryName = symbolCategories.find(c => c.id === section.dataset.category)?.name.toLowerCase() || '';
+                const cells = section.querySelectorAll('.symbol-cell');
+                let visibleCells = 0;
+
+                cells.forEach(cell => {
+                    const symbol = cell.dataset.symbol;
+
+                    // Search by symbol or category name
+                    if (symbol.includes(state.searchQuery) || categoryName.includes(state.searchQuery)) {
+                        cell.style.display = 'flex';
+                        visibleCells++;
+                        hasResults = true;
+                    } else {
+                        cell.style.display = 'none';
+                    }
+                });
+
+                // Hide section if no visible cells
+                section.style.display = visibleCells > 0 ? 'block' : 'none';
+            });
+
+            // Show empty state if no results
+            if (!hasResults) {
+                showEmptyState();
+            } else {
+                hideEmptyState();
+            }
+        }
+
+        function showEmptyState() {
+            const existing = document.getElementById('emptyState');
+            if (existing) return;
+
+            const mainContent = document.getElementById('mainContent');
+            const emptyState = document.createElement('div');
+            emptyState.id = 'emptyState';
+            emptyState.className = 'empty-state';
+            emptyState.innerHTML = `
+                <div class="empty-state-icon">🔍</div>
+                <div class="empty-state-text">No symbols found for "${state.searchQuery}"</div>
+            `;
+            mainContent.appendChild(emptyState);
+        }
+
+        function hideEmptyState() {
+            const existing = document.getElementById('emptyState');
+            if (existing) {
+                existing.remove();
+            }
+        }
+
+        // ==================== MOBILE MENU ====================
+        function toggleMobileMenu() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+
+            sidebar.classList.toggle('mobile-open');
+            overlay.classList.toggle('active');
+        }
+
+        function closeMobileMenu() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+
+            sidebar.classList.remove('mobile-open');
+            overlay.classList.remove('active');
+        }
+
+        // ==================== EVENT LISTENERS ====================
+        function initEventListeners() {
+            // Search input
+            const searchInput = document.getElementById('searchInput');
+            let searchTimeout;
+            searchInput.addEventListener('input', (e) => {
+                clearTimeout(searchTimeout);
+                searchTimeout = setTimeout(() => {
+                    performSearch(e.target.value);
+                }, 300);
+            });
+
+            // Mobile menu
+            const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+            const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+            mobileMenuBtn.addEventListener('click', toggleMobileMenu);
+            sidebarOverlay.addEventListener('click', closeMobileMenu);
+
+            // Keyboard shortcuts
+            document.addEventListener('keydown', (e) => {
+                // Escape to close mobile menu or clear search
+                if (e.key === 'Escape') {
+                    closeMobileMenu();
+                    if (searchInput.value) {
+                        searchInput.value = '';
+                        performSearch('');
+                    }
+                }
+
+                // Focus search with Ctrl/Cmd + K
+                if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                    e.preventDefault();
+                    searchInput.focus();
+                }
+            });
+
+            // Intersection Observer for active category highlighting
+            const observerOptions = {
+                root: null,
+                rootMargin: '-100px 0px -70% 0px',
+                threshold: 0
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const categoryId = entry.target.dataset.category;
+                        setActiveCategory(categoryId);
+                    }
+                });
+            }, observerOptions);
+
+            document.querySelectorAll('.category-section').forEach(section => {
+                observer.observe(section);
+            });
+        }
+
+        // ==================== FANCY TEXT GENERATOR ====================
+        function renderFancyTextStyles(inputText) {
+            const grid = document.getElementById('fancyStylesGrid');
+
+            if (!inputText || inputText.trim() === '') {
+                // Show empty state
+                grid.innerHTML = `
+                    <div class="style-row">
+                        <div class="style-output empty" style="grid-column: 1 / -1; text-align: center; padding: var(--spacing-xl);">
+                            Type some text above to see it converted into fancy styles! ✨
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            // Render all styles
+            grid.innerHTML = fancyTextStyles.map(style => {
+                const convertedText = style.converter(inputText);
+                return `
+                    <div class="style-row">
+                        <div class="style-label">${style.name}</div>
+                        <div class="style-output" id="output-${style.id}">${convertedText}</div>
+                        <button class="copy-btn" data-style="${style.id}" data-text="${convertedText.replace(/"/g, '&quot;')}">
+                            📋 Copy
+                        </button>
+                    </div>
+                `;
+            }).join('');
+
+            // Add click listeners to copy buttons
+            document.querySelectorAll('.copy-btn').forEach(btn => {
+                btn.addEventListener('click', async function() {
+                    const text = this.getAttribute('data-text').replace(/&quot;/g, '"');
+                    const styleId = this.getAttribute('data-style');
+
+                    try {
+                        await navigator.clipboard.writeText(text);
+
+                        // Visual feedback on button
+                        const originalText = this.innerHTML;
+                        this.classList.add('copied');
+                        this.innerHTML = '✓ Copied!';
+
+                        setTimeout(() => {
+                            this.classList.remove('copied');
+                            this.innerHTML = originalText;
+                        }, 1500);
+
+                        // Show toast
+                        showToast(text);
+
+                        // Add to recent
+                        addToRecent(text);
+                    } catch (err) {
+                        console.error('Failed to copy fancy text:', err);
+                    }
+                });
+            });
+        }
+
+        function initFancyTextGenerator() {
+            const input = document.getElementById('fancyTextInput');
+
+            // Initial render with empty state
+            renderFancyTextStyles('');
+
+            // Real-time conversion on input
+            input.addEventListener('input', (e) => {
+                renderFancyTextStyles(e.target.value);
+            });
+
+            // Optional: Add sample text on page load for demo
+            const sampleText = 'Hello World';
+            input.value = sampleText;
+            renderFancyTextStyles(sampleText);
+        }
+
+        // ==================== BUILD A STRING COMPOSER ====================
+        let composedString = [];
+
+        function initStringBuilder() {
+            const builder = document.getElementById('stringBuilder');
+            const toggleBtn = document.getElementById('toggleBuilder');
+            const compositionArea = document.getElementById('compositionArea');
+            const copyBtn = document.getElementById('copyComposedString');
+            const clearBtn = document.getElementById('clearComposer');
+            const addSpaceBtn = document.getElementById('addSpace');
+            const stringCount = document.getElementById('stringCount');
+
+            // Show builder by default
+            builder.classList.add('active');
+
+            // Toggle minimize/maximize
+            toggleBtn.addEventListener('click', () => {
+                builder.classList.toggle('active');
+                toggleBtn.textContent = builder.classList.contains('active') ? '▼ Minimize' : '▲ Show Builder';
+            });
+
+            // Add space
+            addSpaceBtn.addEventListener('click', () => {
+                addToComposer(' ');
+            });
+
+            // Copy composed string
+            copyBtn.addEventListener('click', async () => {
+                const text = composedString.join('');
+                try {
+                    await navigator.clipboard.writeText(text);
+                    copyBtn.classList.add('copied');
+                    copyBtn.innerHTML = '✓ Copied!';
+                    setTimeout(() => {
+                        copyBtn.classList.remove('copied');
+                        copyBtn.innerHTML = '📋 Copy Entire String';
+                    }, 1500);
+                    showToast(text);
+                    addToRecent(text);
+                } catch (err) {
+                    console.error('Failed to copy composed string:', err);
+                }
+            });
+
+            // Clear all
+            clearBtn.addEventListener('click', () => {
+                composedString = [];
+                renderComposer();
+            });
+        }
+
+        function addToComposer(symbol) {
+            composedString.push(symbol);
+            renderComposer();
+
+            // Auto-show builder if hidden
+            const builder = document.getElementById('stringBuilder');
+            if (!builder.classList.contains('active')) {
+                builder.classList.add('active');
+                document.getElementById('toggleBuilder').textContent = '▼ Minimize';
+            }
+        }
+
+        function removeFromComposer(index) {
+            composedString.splice(index, 1);
+            renderComposer();
+        }
+
+        function renderComposer() {
+            const area = document.getElementById('compositionArea');
+            const copyBtn = document.getElementById('copyComposedString');
+            const clearBtn = document.getElementById('clearComposer');
+            const stringCount = document.getElementById('stringCount');
+
+            if (composedString.length === 0) {
+                area.classList.add('empty');
+                area.innerHTML = '<div class="empty-composer-hint">Click any symbol to add it here and build your custom string! ✨</div>';
+                copyBtn.disabled = true;
+                clearBtn.disabled = true;
+                stringCount.textContent = '(0 characters)';
+            } else {
+                area.classList.remove('empty');
+                area.innerHTML = composedString.map((char, index) => `
+                    <div class="composed-char" data-index="${index}" title="Click to remove">
+                        ${char}
+                    </div>
+                `).join('');
+
+                // Add click listeners to remove characters
+                area.querySelectorAll('.composed-char').forEach(el => {
+                    el.addEventListener('click', () => {
+                        const index = parseInt(el.dataset.index);
+                        removeFromComposer(index);
+                    });
+                });
+
+                copyBtn.disabled = false;
+                clearBtn.disabled = false;
+                stringCount.textContent = `(${composedString.length} character${composedString.length !== 1 ? 's' : ''})`;
+            }
+        }
+
+        // ==================== INITIALIZATION ====================
+        function init() {
+            loadRecentFromStorage();
+            initFancyTextGenerator();  // Initialize fancy text generator first
+            initStringBuilder();       // Initialize string builder
+            renderCategories();
+            renderRecentTray();
+            initEventListeners();
+
+            console.log('PasteBoard initialized successfully! 🎉');
+            console.log(`Loaded ${symbolCategories.length} categories with ${symbolCategories.reduce((sum, cat) => sum + cat.symbols.length, 0)} symbols`);
+            console.log(`Fancy Text Generator loaded with ${fancyTextStyles.length} styles`);
+        }
+
+        // Start the app when DOM is ready
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
+    </script>
+</body>
+</html>
